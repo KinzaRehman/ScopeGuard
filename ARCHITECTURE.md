@@ -7,6 +7,57 @@
 - Demo-first: the app must work with no database and no API keys, so a judge can open it live. MongoDB and Granite are upgrades, not requirements.
 - One contract, one deal in the demo. Anything that would need a second contract was cut on purpose.
 
+## System diagram
+
+```mermaid
+flowchart TB
+    User["User in the browser<br/>Finance Lead, PM, Legal, Viewer, External"]
+    subgraph Client["Client - React + Vite SPA"]
+        Pages["Pages<br/>Dashboard, Contract, Invoices, Review, Reports, Simulator"]
+        Comp["Components<br/>FlagCard, KpiCard, Header, Layout"]
+        Lib["lib<br/>api.js, auth.jsx, demoFallback.js, format.js"]
+    end
+    subgraph Server["Server - Node + Express, one Render service"]
+        App["app.js<br/>CORS, JSON, /api mounts, serves built client"]
+        Routes["Routes<br/>one file per resource"]
+        Ctrl["Controllers<br/>thin handlers, validate and shape"]
+        Mw["Middleware<br/>requireAuth, requireDealAccess, requireMoneyAction"]
+        subgraph Svc["Services - pure logic, no HTTP"]
+            Flag["flagEngine.js<br/>deterministic flag math"]
+            Rep["reportsService.js<br/>forecastService.js"]
+            Sim["simulatorService.js<br/>renew, renegotiate, switch"]
+            Acc["contractService.js + access.js<br/>tenancy, roles, redaction"]
+            Gran["graniteService.js<br/>watsonx Granite, deterministic fallback"]
+            Auth["authService.js<br/>bcrypt, JWT, lockout"]
+        end
+        Store["store.js<br/>in-memory state, KPIs, audit log"]
+        Demo["demoData.js<br/>contract, notes, invoices, milestones"]
+    end
+    Mongo[("MongoDB Atlas<br/>free tier, optional")]
+    Wx["watsonx.ai Granite<br/>flag explanations only"]
+    User --> Pages
+    Pages --> Comp
+    Pages --> Lib
+    Lib -->|"HTTPS + JWT cookie"| App
+    App --> Routes
+    Routes --> Mw
+    Mw --> Ctrl
+    Ctrl --> Flag
+    Ctrl --> Rep
+    Ctrl --> Sim
+    Ctrl --> Acc
+    Ctrl --> Gran
+    Ctrl --> Auth
+    Flag --> Store
+    Rep --> Store
+    Sim --> Store
+    Acc --> Store
+    Auth --> Store
+    Demo --> Store
+    Store -.->|"persisted when connected"| Mongo
+    Gran -.->|"only when API key set"| Wx
+```
+
 ## Folder layout
 
 ```

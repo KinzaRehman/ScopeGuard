@@ -1,4 +1,5 @@
 import { demoContract, demoFlags, demoInvoices, demoKpis } from './demoFallback.js'
+import { termsTableFrom, clausesFrom } from './contractShape.js'
 
 const API_BASE = import.meta.env.VITE_API_URL || ''
 
@@ -117,7 +118,6 @@ export const api = {
 
   async getContract() {
     const data = await request('/api/contract')
-    const terms = data.terms || data.termsTable || demoContract.terms
     return {
       seller: data.seller || demoContract.seller,
       buyer: data.buyer || demoContract.buyer,
@@ -125,8 +125,10 @@ export const api = {
       term: data.term || demoContract.term,
       totalValue: data.totalValue ?? data.total_value ?? demoContract.totalValue,
       monthlyRetainer: data.monthlyRetainer ?? demoContract.monthlyRetainer,
-      terms,
-      clauses: data.clauses || demoContract.clauses,
+      // The server sends terms as a named-values object; the page needs
+      // table rows. termsTableFrom converts it (or passes an array through).
+      terms: termsTableFrom(data),
+      clauses: clausesFrom(data),
       // Notes are loaded separately via getNotes(), which enforces visibility.
       notes: asArray(data.notes),
     }

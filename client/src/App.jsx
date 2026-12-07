@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { Component, useEffect } from 'react'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { AuthProvider } from './lib/auth.jsx'
 import Layout from './components/Layout.jsx'
@@ -24,12 +24,39 @@ function FocusOnRouteChange() {
   return null
 }
 
+// If a page crashes during render, React would otherwise unmount the whole
+// app to a blank page with no explanation. Show a readable error instead.
+class PageErrorBoundary extends Component {
+  constructor(props) {
+    super(props)
+    this.state = { error: null }
+  }
+  static getDerivedStateFromError(error) {
+    return { error }
+  }
+  render() {
+    if (this.state.error) {
+      return (
+        <div>
+          <h1 tabIndex={-1}>Something went wrong on this page</h1>
+          <div className="card" role="alert">
+            <p>The page could not be shown. Try reloading it; if it keeps happening, tell the team what you were doing when it broke.</p>
+            <p><button className="btn btn-primary" onClick={() => window.location.reload()}>Reload the page</button></p>
+          </div>
+        </div>
+      )
+    }
+    return this.props.children
+  }
+}
+
 export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
         <FocusOnRouteChange />
         <Layout>
+          <PageErrorBoundary>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/signin" element={<SignIn />} />
@@ -44,6 +71,7 @@ export default function App() {
             <Route path="/audit" element={<ProtectedRoute><AuditLog /></ProtectedRoute>} />
             <Route path="*" element={<Home />} />
           </Routes>
+          </PageErrorBoundary>
         </Layout>
       </AuthProvider>
     </BrowserRouter>

@@ -133,8 +133,8 @@ Base: `/api`. Full reference in [server/README.md](server/README.md). Every endp
 
 ## IBM technology
 
-- **IBM Bob** was the primary development tool for this project, as the challenge requires. Bob is a development partner, not a runtime service: there is no live Bob integration inside the app, and none is claimed.
-- **watsonx.ai Granite** (`ibm/granite-3-8b-instruct`) explains flags in plain English when credentials are set; see `server/src/services/graniteService.js`. Without credentials it falls back deterministically. The flag math itself is always plain code, never generated text, so the same files always give the same answer.
+- **IBM Bob:** I completed the required 15-minute IBM SkillsBuild course on Bob on Nov 20, 2026. Bob was not used to build ScopeGuard, and there is no live Bob integration inside the app.
+- **watsonx.ai Granite** (`ibm/granite-3-8b-instruct`) explains flags in plain English when credentials are set; see `server/src/services/graniteService.js`. Without credentials it falls back deterministically. The Granite call path is implemented but was never run live in this workspace (no credentials were available), so the live demo always uses the deterministic fallback. The flag math itself is always plain code, never generated text, so the same files always give the same answer.
 - **RAG, in the demo's sense:** every flag cites the contract clause it came from, with the exact quote, so the reasoning is traceable to the source text.
 
 ## Sign-in, access control, and privacy
